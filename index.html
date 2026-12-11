@@ -3,146 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f5ef">
-<title>運命の休日｜マップ連動プロトタイプ</title>
+<meta name="theme-color" content="#f7f3ec">
+<title>運命の休日</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{
- --bg:#f8f5ef;--paper:#fffdf9;--ink:#514b47;--sub:#958b83;
- --line:#ece5dc;--pink:#ead8d3;--sage:#dfe6dc;--blue:#dce6ea;
- --shadow:0 10px 35px rgba(86,73,61,.08)
-}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
-font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
-button,input,textarea{font:inherit}.app{max-width:480px;margin:auto;min-height:100vh;padding-bottom:92px}
-header{padding:25px 22px 12px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-family:Georgia,serif;font-size:25px;letter-spacing:.05em}.tiny{font-size:10px;color:var(--sub);letter-spacing:.08em}
-.page{display:none;padding:8px 17px}.page.active{display:block}
-.card{background:rgba(255,253,249,.94);border:1px solid rgba(230,222,212,.75);border-radius:27px;box-shadow:var(--shadow)}
-.hero{padding:34px 23px 28px;text-align:center;overflow:hidden;position:relative}
-.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(1px);opacity:.65}
-.hero:before{width:120px;height:120px;background:var(--pink);top:-50px;right:-25px}.hero:after{width:100px;height:100px;background:var(--sage);bottom:-50px;left:-30px}
-.flower{font-size:31px;position:relative;z-index:1;margin-bottom:10px}.hero h1{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 9px;position:relative;z-index:1}.hero p{font-size:12px;line-height:2;color:var(--sub);position:relative;z-index:1}
-.primary{border:0;background:#675f59;color:white;border-radius:999px;padding:14px 23px;font-size:13px;font-weight:600;box-shadow:0 7px 18px rgba(60,50,44,.14)}
-.primary.wide{width:100%;margin-top:12px}.soft{border:0;background:#f0e9e1;color:var(--ink);border-radius:999px;padding:12px 18px;font-size:12px}
-.result{margin-top:13px;padding:20px}.result.hidden{display:none}.resultHead{text-align:center;font-size:11px;color:var(--sub);letter-spacing:.12em;margin-bottom:16px}
-.item{padding:14px 2px;border-bottom:1px solid var(--line)}.item:last-of-type{border-bottom:0}.tag{font-size:9px;color:#a29285;letter-spacing:.16em;margin-bottom:4px}.value{font-size:16px;line-height:1.55}
-.bubble{margin:14px 0;padding:14px 16px;border-radius:17px;background:#f5eee7;font-size:11px;line-height:1.8;color:#82776e;text-align:center}
-.sectionTitle{font-family:Georgia,serif;font-size:23px;margin:8px 3px 15px}.hint{font-size:11px;color:var(--sub);line-height:1.8;margin:-6px 3px 15px}
-.nav{position:fixed;z-index:9;bottom:0;left:0;right:0;background:rgba(255,253,249,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-.navinner{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}.nav button{border:0;background:none;color:#a1978e;font-size:10px;padding:11px 2px 13px}.nav button b{display:block;font-size:17px;font-weight:400;margin-bottom:3px}.nav button.active{color:#5e5650}
-.timer{text-align:center;padding:28px 20px}.timerCircle{width:185px;height:185px;border-radius:50%;margin:3px auto 19px;background:linear-gradient(145deg,#fffdf9,#eee7df);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 8px rgba(255,255,255,.55),0 10px 25px rgba(80,65,50,.08)}.timerNum{font-family:Georgia,serif;font-size:40px}.timerLabel{font-size:9px;color:var(--sub);letter-spacing:.13em}
-textarea,input{border:1px solid var(--line);background:#fffdf9;border-radius:16px;padding:13px;color:var(--ink);outline:none}textarea{width:100%;min-height:110px;resize:vertical}input{width:100%}
-.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
-.feedCard{padding:17px;margin-bottom:11px}.feedtop{display:flex;justify-content:space-between;align-items:center}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--pink);font-size:12px}.user{font-size:12px;font-weight:600}.minutes{font-size:9px;color:var(--sub);background:#f1ebe4;padding:5px 8px;border-radius:99px}.feedtext{font-size:13px;line-height:1.75;margin:12px 0}.like{border:0;background:none;color:#9b9087;font-size:11px;padding:0}
-.record{padding:17px;margin-bottom:11px}.recorddate{font-size:10px;color:var(--sub)}.recordname{font-size:14px;font-weight:600;margin:5px 0 8px}.recordline{font-size:11px;color:#81766d;line-height:1.7}.gain{margin-top:10px;background:#f5eee7;border-radius:15px;padding:11px;font-size:11px;line-height:1.7}
-#map{height:340px;border-radius:20px;overflow:hidden;border:1px solid var(--line);z-index:1}.mapControls{display:grid;gap:8px;margin:12px 0}.mapRecord{padding:12px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.7}.mapRecord:last-child{border-bottom:0}.locationFields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.locationFields input{min-width:0}.bonus{background:#f3eee4;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:12px;line-height:1.7}.empty{text-align:center;padding:35px 20px;color:var(--sub);font-size:12px;line-height:2}
-.modal{display:none;position:fixed;z-index:20;inset:0;background:rgba(65,56,49,.28);padding:18px}.modal.show{display:flex;align-items:flex-end}.sheet{width:100%;max-width:480px;margin:auto;background:var(--paper);border-radius:28px;padding:23px;box-shadow:0 -10px 40px rgba(50,40,30,.12)}.sheet h2{font-family:Georgia,serif;font-weight:400;margin:0 0 8px}.sheet p{font-size:11px;color:var(--sub);line-height:1.7}
-.toast{position:fixed;z-index:30;bottom:88px;left:50%;transform:translateX(-50%) translateY(15px);opacity:0;background:#514a45;color:#fff;padding:11px 16px;border-radius:99px;font-size:11px;transition:.3s;pointer-events:none}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+:root{--ink:#514a43;--muted:#95897d;--paper:#f7f3ec;--white:#fffdf9;--line:#ebe3d9;--sage:#e4e9df;--pink:#f0e1e1;--sand:#eee4d6;--blue:#e2eae7;--accent:#6c6659;--shadow:0 8px 24px rgba(82,66,48,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14px}button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{max-width:520px;margin:auto;min-height:100vh;padding-bottom:92px;background:var(--paper);position:relative;overflow:hidden}
+header{padding:22px 22px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font:600 25px Georgia,serif;letter-spacing:-.5px}.brand small{display:block;font:700 8px -apple-system,sans-serif;letter-spacing:2px;color:#a49381;margin-top:3px}.today{font-size:9px;letter-spacing:1px;color:#938779;background:#eee8df;border-radius:30px;padding:8px 11px}
+main{padding:5px 18px 20px}.page{display:none;animation:fade .2s ease}.page.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:9px;letter-spacing:2px;color:#a38f7c;font-weight:800}.intro{padding:10px 4px 19px}.intro h1{font:500 29px/1.3 Georgia,"Yu Mincho",serif;margin:10px 0 8px;letter-spacing:-.7px}.intro p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
+.hero{background:linear-gradient(135deg,#efe4d7,#eee5e2 58%,#e4e9df);border-radius:25px;padding:20px 21px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"·";position:absolute;right:15px;top:22px;font-size:72px;color:rgba(255,255,255,.48);transform:rotate(13deg)}.pill{font-size:9px;letter-spacing:1.5px;background:rgba(255,253,249,.72);border-radius:30px;padding:7px 10px;display:inline-block}.hero .flower{font-size:26px;margin:17px 0 5px}.hero h2{font:500 25px/1.35 Georgia,serif;margin:0 0 7px;position:relative;z-index:1}.hero p{font-size:11px;line-height:1.8;color:#82776d;margin:0 0 17px;position:relative;z-index:1}
+.primary{background:#625b51;color:white;border-radius:14px;padding:13px 18px;font-size:12px;font-weight:700;box-shadow:0 5px 12px #5b51431c}.primary:active,.tile:active,.nav button:active{transform:scale(.98)}.primary.full{width:100%}.secondary{background:#eee8df;border-radius:13px;padding:12px 16px;font-size:11px}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:25px 3px 12px}.sectionhead h2{font-size:17px;margin:5px 0 0}.sectionhead .doodle{font-size:24px;color:#b69b83}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{position:relative;text-align:left;min-height:125px;border-radius:19px;padding:14px 13px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 5px 14px #5041320b}.tile:nth-child(1){background:var(--sage)}.tile:nth-child(2){background:var(--pink)}.tile:nth-child(3){background:var(--sand)}.tile:nth-child(4){background:var(--blue)}.tile .ico{font-size:21px;margin-bottom:9px}.tile strong{font-size:11px;letter-spacing:.4px}.tile small{font-size:9px;line-height:1.6;color:#81776d;margin-top:5px}.tile em{position:absolute;right:13px;top:12px;font-style:normal;font-size:14px;opacity:.6}
+.footer{text-align:center;font-size:8px;letter-spacing:1.5px;color:#ad9e8e;margin:21px 0 5px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:21px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}.title{font:500 25px Georgia,serif;margin:8px 0}.sub{font-size:11px;line-height:1.8;color:var(--muted)}.field{width:100%;border:1px solid var(--line);background:#fffefa;border-radius:12px;padding:12px;color:var(--ink);outline:none;margin:6px 0 12px}.field:focus{border-color:#b6a28c}textarea.field{min-height:86px;resize:vertical}.label{display:block;font-size:10px;color:#8f8275;font-weight:700;margin:6px 0}
+.result{margin-top:12px}.result.hidden{display:none}.result .resulttop{font-size:9px;letter-spacing:1.6px;color:#a18c77}.resultrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0ebe4}.resultrow:last-child{border:0}.resultemoji{width:36px;height:36px;border-radius:12px;background:#f1ece4;display:grid;place-items:center;font-size:17px;flex:none}.resultrow small{display:block;font-size:9px;color:#a18d7a;margin-bottom:3px}.resultrow strong{font-size:13px;font-weight:650}.note{background:#f4f0e9;border-radius:13px;padding:12px;font-size:10px;line-height:1.8;color:#887d71;margin:13px 0}
+.timerbox{text-align:center;padding:23px 15px;background:linear-gradient(145deg,#e7ebe2,#f1e8df)}.timer{font:500 52px Georgia,serif;letter-spacing:1px;margin:15px 0 7px}.timerdesc{font-size:10px;color:#82776d}.timerbuttons{display:flex;gap:8px;justify-content:center;margin-top:18px}.timerbuttons button{min-width:105px}
+.post{background:#fffdf9;border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.posthead{display:flex;justify-content:space-between;font-size:10px;color:#95887a}.post h3{font-size:14px;margin:10px 0 5px}.post p{font-size:11px;line-height:1.8;margin:0;color:#776e65;white-space:pre-wrap}.postfoot{display:flex;justify-content:space-between;margin-top:12px;color:#a18d7a;font-size:10px}
+.record{display:flex;gap:12px;align-items:flex-start}.recorddate{background:#f0e8de;border-radius:12px;padding:8px;text-align:center;min-width:48px;font-size:9px;color:#897b6c}.recorddate b{display:block;font:20px Georgia,serif;color:#5a5148}.recordbody{flex:1}.recordbody strong{font-size:12px}.recordbody p{font-size:10px;line-height:1.7;color:#8a7e72;margin:5px 0}.delete{font-size:9px;color:#ad9388;background:none;padding:4px}
+.mapbox{height:300px;border-radius:17px;background:#e7ebe4;overflow:hidden;position:relative;padding:0;color:#7d8378;font-size:11px;line-height:1.8}#holidayMap{height:100%;width:100%;z-index:1}.mapstatus{font-size:10px;color:#8c8175;margin:9px 2px 0}.mapbox .pin{font-size:30px;margin-bottom:8px}.maplink{font-size:10px;color:#82776d}
+nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,249,.96);backdrop-filter:blur(15px);border-top:1px solid #e9e1d7}nav button{background:none;color:#a79b8e;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0}nav button b{font-size:19px;font-weight:400;line-height:1.2}nav button.active{color:#5e594f;font-weight:800}nav button.active b{color:#6f806c}
+.toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#5f594f;color:white;padding:10px 15px;border-radius:30px;font-size:10px;opacity:0;pointer-events:none;transition:.2s;z-index:20;white-space:nowrap}.toast.show{opacity:1}
+@media(min-width:600px){body{padding:20px 0}.app{border-radius:28px;min-height:calc(100vh - 40px);box-shadow:0 10px 45px #65574415}nav{bottom:20px;border-radius:0 0 28px 28px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="logo">運命の休日</div><div class="tiny">A LITTLE OFFLINE DAY</div></header>
-
+<header><div class="brand">運命の休日<small>MAKE YOUR DAY A LITTLE SPECIAL</small></div><div class="today" id="today"></div></header>
+<main>
 <section id="home" class="page active">
-<div class="card hero">
- <div class="flower">✿</div><h1>今日は、偶然に<br>まかせてみる。</h1>
- <p>いつもなら選ばないことを<br>ひとつだけ、選んでみよう。</p>
- <button class="primary" onclick="draw()">今日の休日を引く　✦</button>
-</div>
-<div id="result" class="card result hidden">
- <div class="resultHead">YOUR LITTLE FATE</div>
- <div id="items"></div>
- <div class="bubble">完璧にこなさなくて大丈夫。<br>気分に合わなかったら、もう一度引いてみてね。</div>
- <button class="primary wide" onclick="openJournal()">休日のあとに記録する</button>
- <button class="soft" style="width:100%;margin-top:8px" onclick="draw()">もう一度、引いてみる</button>
-</div>
+ <div class="intro"><div class="eyebrow">· YOUR LITTLE DAY ·</div><h1>今日はどんな日に<br>してみよう？</h1><p>いつもと少し違うことを、ひとつだけ。<br>何気ない休日に、小さなきっかけを。</p></div>
+ <div class="hero"><span class="pill">TODAY'S PICK</span><div class="flower">✿</div><h2>今日の休日を<br>引いてみる？</h2><p>行き先も、やることも、ちょっとしたルールも。<br>今日だけの小さな冒険を提案するよ。</p><button class="primary" onclick="draw()">運命を引いてみる　↗</button></div>
+ <div id="result" class="card result hidden"><div class="resulttop">· YOUR LITTLE FATE ·</div><div id="items"></div><div class="note">完璧にこなさなくて大丈夫。気分に合わなかったら、もう一度引いてみてね。</div><button class="primary full" onclick="openJournalFromDraw()">休日のあとに記録する ♡</button><button class="secondary full" style="margin-top:8px" onclick="draw()">もう一度引いてみる</button></div>
+ <div class="sectionhead"><div><div class="eyebrow">YOUR HOLIDAY TOOLS</div><h2>休日をもっと楽しむ</h2></div><span class="doodle">☺</span></div>
+ <div class="tiles">
+  <button class="tile" onclick="showPage('offline')"><span class="ico">◷</span><strong>OFFLINE TIME</strong><small>スマホを置いて、自分の時間。</small><em>↗</em></button>
+  <button class="tile" onclick="showPage('people')"><span class="ico">♡</span><strong>みんなの休日</strong><small>誰かの休日を覗いてみよう。</small><em>↗</em></button>
+  <button class="tile" onclick="showPage('journal')"><span class="ico">⌇</span><strong>わたしの記録</strong><small>今日の発見を残しておこう。</small><em>↗</em></button>
+  <button class="tile" onclick="showPage('map')"><span class="ico">⌖</span><strong>HOLIDAY MAP</strong><small>思い出を地図につないで。</small><em>↗</em></button>
+ </div><div class="footer">MAKE YOUR ORDINARY DAY A LITTLE SPECIAL ·</div>
 </section>
-
 <section id="offline" class="page">
-<div class="sectionTitle">OFFLINE TIME</div><div class="hint">スマホを置いている時間を、ちょっとだけ特別に。</div>
-<div class="card timer">
- <div class="timerCircle"><div class="timerLabel">OFFLINE</div><div id="timerNum" class="timerNum">30:00</div></div>
- <div class="row"><button class="primary" onclick="start()">はじめる</button><button class="soft" onclick="reset()">リセット</button></div>
-</div>
-<div class="card" style="padding:18px;margin-top:12px">
- <div class="hint" style="margin:0 0 8px">終わったら、何をしていたか残してみよう。</div>
- <textarea id="offText" placeholder="読書した / 散歩した / 勉強した / 何もしなかった、でもOK"></textarea>
- <div class="row"><input id="offMin" type="number" placeholder="分"><button class="primary" onclick="saveOffline()">記録する</button></div>
-</div>
+ <div class="eyebrow">A LITTLE BREAK</div><h1 class="title">OFFLINE TIME</h1><p class="sub">少しだけスマホを置いて、自分のための時間を。30分、何もしない贅沢をしてみよう。</p>
+ <div class="card timerbox"><span class="pill">30 MINUTES FOR YOU</span><div class="timer" id="timer">30:00</div><div class="timerdesc" id="timerdesc">準備ができたらスタート。</div><div class="timerbuttons"><button class="primary" id="timerStart" onclick="toggleTimer()">スタート</button><button class="secondary" onclick="resetTimer()">リセット</button></div></div>
+ <div class="note">おすすめ：窓を開ける／散歩する／本を読む／好きな音楽を聴く。途中でスマホを見ても、また戻ってくれば大丈夫。</div>
 </section>
-
 <section id="people" class="page">
-<div class="sectionTitle">みんなの休日</div><div class="hint">誰かの「今日はこんな日だった」を、そっと覗いてみる。</div>
-<div class="card" style="padding:18px;margin-bottom:13px">
- <textarea id="post" placeholder="今日、スマホを置いて何した？"></textarea>
- <div class="row"><input id="postMin" type="number" placeholder="OFFLINE 分"><button class="primary" onclick="post()">シェアする</button></div>
-</div>
-<div id="feed"></div>
+ <div class="eyebrow">FROM EVERYONE</div><h1 class="title">みんなの休日</h1><p class="sub">誰かの「いい休日」が、あなたの次のきっかけになるかも。</p>
+ <div class="card"><label class="label">今日の休日をシェアする</label><input class="field" id="postTitle" placeholder="タイトル（例：知らない街を歩いた日）"><textarea class="field" id="postText" placeholder="どんなことをした？どんな気分だった？"></textarea><button class="primary full" onclick="addPost()">投稿する ♡</button><p class="sub" style="margin:9px 0 0">※この試作版では投稿はこの端末内に保存されます。</p></div>
+ <div class="sectionhead"><div><div class="eyebrow">LITTLE STORIES</div><h2>休日のかけら</h2></div></div><div id="posts"></div>
 </section>
-
 <section id="journal" class="page">
-<div class="sectionTitle">わたしの休日</div><div class="hint">あとから見返したとき、今日の自分に会える場所。</div>
-<div id="records"></div>
+ <div class="eyebrow">MY LITTLE MEMORIES</div><h1 class="title">わたしの記録</h1><p class="sub">何気ない一日も、残しておけば大切な思い出。</p>
+ <div class="card"><label class="label">今日のタイトル</label><input class="field" id="journalTitle" placeholder="例：気になっていた街へ"><label class="label">日付</label><input class="field" type="date" id="journalDate"><label class="label">場所（任意）</label><input class="field" id="journalPlace" placeholder="例：下北沢、海辺の公園"><label class="label">今日のこと・感じたこと</label><textarea class="field" id="journalMemo" placeholder="小さな発見や、心に残ったことを書いてみよう。"></textarea><button class="primary full" onclick="saveJournal()">記録を保存する ♡</button></div>
+ <div class="sectionhead"><div><div class="eyebrow">YOUR ARCHIVE</div><h2>これまでの休日</h2></div></div><div id="records"></div>
 </section>
-
-<section id="mapPage" class="page">
-<div class="sectionTitle">休日のマップ</div><div class="hint">記録した場所をピンでつないで、自分だけの休日マップに。</div>
-<div class="card" style="padding:12px"><div id="map"></div><div class="hint" style="margin:10px 3px 0">記録するときに場所の名前を入力すれば、地図から場所を探してピンを立てるよ。</div></div>
-<div class="card" style="padding:15px;margin-top:12px"><div class="user" style="margin-bottom:8px">マップにある記録</div><div id="mapRecords"></div></div>
+<section id="map" class="page">
+ <div class="eyebrow">PLACES & MEMORIES</div><h1 class="title">HOLIDAY MAP</h1><p class="sub">記録した場所を、休日の思い出として地図にしていこう。</p>
+ <div class="card"><div class="mapbox"><div id="holidayMap" aria-label="休日の記録場所を表示する地図"></div></div><div class="mapstatus" id="mapStatus">記録した場所を地図に表示するよ。</div><div id="mapPlaces" style="margin-top:12px"></div></div>
+ <button class="secondary full" onclick="showPage('journal')">場所を記録する ＋</button>
 </section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>·</b>運命</button>
+ <button data-page="offline" onclick="showPage('offline')"><b>◷</b>OFFLINE</button>
+ <button data-page="people" onclick="showPage('people')"><b>♡</b>みんな</button>
+ <button data-page="journal" onclick="showPage('journal')"><b>⌇</b>記録</button>
+ <button data-page="map" onclick="showPage('map')"><b>⌖</b>マップ</button>
+</nav>
+<div class="toast" id="toast"></div>
 </div>
-
-<div class="nav"><div class="navinner">
-<button class="active" id="nav-home" onclick="page('home')"><b>✿</b>運命</button>
-<button id="nav-offline" onclick="page('offline')"><b>◷</b>OFFLINE</button>
-<button id="nav-people" onclick="page('people')"><b>♡</b>みんな</button>
-<button id="nav-journal" onclick="page('journal')"><b>⌇</b>記録</button><button id="nav-mapPage" onclick="page('mapPage')"><b>⌖</b>マップ</button>
-</div></div>
-
-<div id="modal" class="modal"><div class="sheet">
-<h2>今日、得たもの</h2><p>大きな発見じゃなくて大丈夫。<br>「楽しかった」「意外だった」だけでも、未来の自分へのメモになるよ。</p>
-<textarea id="gain" placeholder="今日の休日で得たものは？"></textarea>
-<input id="recordPlace" style="margin-top:9px" placeholder="体験した場所（例：横浜中華街）">
-<div id="geocodeStatus" class="hint" style="margin:6px 2px 0">場所の名前から地図上の位置を探すよ。</div>
-<button class="soft" style="width:100%;margin-top:8px" onclick="useLocation()">現在地を記録する</button>
-<input id="title" style="margin-top:9px" placeholder="タイトルをつけるなら（任意）">
-<div class="row"><button class="soft" onclick="closeModal()">あとで</button><button class="primary" onclick="saveJournal()">残す</button></div>
-</div></div><div id="toast" class="toast"></div>
-
-<script>
-const D={
-where:["気になっていたカフェ","気になっていた服屋","入ったことのない雑貨屋","古着屋が集まるエリア","海が見える場所","山や自然を感じられる場所","電車で1時間くらいの街","近くの高いところ・展望スポット","降りたことのない駅","いつもと反対方向の電車に乗った先","大きな公園","植物園","動物園","水族館","美術館","小さなギャラリー","図書館","大きな本屋","商店街","レトロな街並み","昔ながらの喫茶店","ホテルのラウンジ","景色のいいテラス","川沿いの遊歩道","湖や池のある場所","滝や渓谷など水辺の自然","花がたくさん咲いている場所","神社やお寺","建築が印象的な建物","市場や食べ歩きができるエリア","パン屋さんが多い街","知らない街の駅前","路地裏のお店があるエリア","大きなショッピングモール","アウトレットモール","海辺の街","山のふもとの街","夜景がきれいな場所","夕日が見える場所","地図を見て気になった場所"],
-what:["気になっていたお店に入ってみる","普段選ばないメニューを注文する","お店で一番気になるものをひとつ買う","直感で気になった本を手に取る","好きな音楽を聴きながら散歩する","景色を眺めながらぼーっとする","気になったものを写真に10枚撮る","今日の思い出を1枚の写真に残す","自分の好きなものを探して歩く","知らない道を曲がってみる","行った先で小さなお土産を買う","普段食べないスイーツを食べる","テイクアウトして外で食べる","ドリンク片手に読書する","気になる雑誌を1冊読んでみる","お店の人におすすめを聞いてみる","知らないジャンルの音楽を聴く","普段撮らない構図で写真を撮る","空や雲をじっくり眺める","夕日や夜景を見届ける","自然の音に耳をすませる","花や植物をじっくり観察する","その街ならではのものを探す","レトロなものを3つ見つける","かわいいものを3つ見つける","自分の好きな色を街で探す","気に入った服を試着してみる","アクセサリーや小物を見て回る","普段行かないお店を3軒のぞく","気に入った場所で少し休憩する","ベンチに座って何もせず過ごす","気になっていたことをひとつ体験する","旅先気分で街を散策する","小さな美術作品をじっくり鑑賞する","いつもと違うルートで帰る","行ったことのない場所まで歩いてみる","自分への小さなご褒美を選ぶ","今日初めて知ったことをひとつ記録する","今日のベストショットを決める","帰る前に今日のよかったことを3つ思い出す"],
-bring:["メモ帳","お気に入りのペン","使い捨てカメラ","チェキ","お気に入りの本","イヤホン","サングラス","帽子","ハンカチ","お気に入りのポーチ","小さな鏡","リップクリーム","お気に入りの香水","ヘアアクセサリー","お気に入りのアクセサリー","カラフルな靴下","エコバッグ","小さなお財布","フィルムカメラ","スケッチブック","色鉛筆やカラーペン","シール","マスキングテープ","ポストカード","お気に入りのキーホルダー","ぬいぐるみや小さな相棒","お気に入りの飲み物","水筒","お菓子","文庫サイズのノート","トランプ","小さなカードゲーム","折りたたみ傘","羽織れるカーディガン","モバイルバッテリー","ミニタオル","小さな巾着袋","今日の気分に合うアクセサリー","自分をわくわくさせるものをひとつ"],
-rule:["ボールペンを1本買う","景色を見ながら10分ぼーっとする","スマホを見ずに15分過ごす","今日の気分をメモ帳に書く","気になったものをひとつ写真に残す","好きな色のものを街で3つ見つける","いつもなら選ばないものをひとつ選ぶ","寄り道をひとつする","知らない道をひとつ歩いてみる","自然の音を1分間聴いてみる","空を見上げて雲を眺める","飲み物を飲みながら何もしない時間を作る","今日初めて知ったことをメモする","今日よかったことを3つ思い出す","ひとつの景色をいつもより長く眺める","直感で気になったものを選ぶ","予定を詰め込みすぎない","自分への小さなご褒美を選ぶ","気になった言葉をメモ帳に書く","帰る前に今日の思い出を振り返る","誰かにお土産を選ぶ","誰かの好きそうなものを探す","大切な人にひとことメッセージを送る","最近会っていない友達に連絡してみる","誰かに「ありがとう」を伝える","誰かと共有したい景色やものを見つける","誰かにおすすめしたいお店を見つける","今度一緒に行きたい場所を誰かに教える","誰かを次の休日に誘ってみる","大切な人との思い出をひとつ振り返る","誰かの最近の好きなものを思い出す","家族や友達に小さな差し入れを考える","お店の人におすすめを聞いてみる","気になったお店で店員さんにひとこと質問する","誰かに教えてもらったものを試してみる","目が合ったら自然に笑顔で挨拶する","誰かに自分の今日の発見を共有する","誰かのいいところをひとつ見つける","いつもお世話になっている人を思い浮かべる","今日の自分に「おつかれさま」と言う"]
-};
-let current=null,timer=null,sec=1800,map=null,markers=[];
-const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)),set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));document.getElementById("nav-"+id).classList.add("active");if(id==="people")renderFeed();if(id==="journal")renderRecords();if(id==="mapPage"){initMap();renderMapRecords()}scrollTo(0,0)}
-function draw(){const bonusType=pick(["LUCKY COLOR","LUCKY FOOD","LUCKY ITEM"]);const bonusValues={"LUCKY COLOR":["ミルクホワイト","スカイブルー","バターイエロー","セージグリーン","チェリーレッド","ラベンダー"],"LUCKY FOOD":["プリン","クロワッサン","いちご","カフェラテ","ドーナツ","おにぎり"],"LUCKY ITEM":["メモ帳","花","古本","リボン","ポストカード","小さなアクセサリー"]};current={where:pick(D.where),what:pick(D.what),bring:pick(D.bring),rule:pick(D.rule),bonusType,bonus:pick(bonusValues[bonusType]),date:new Date().toISOString()};document.getElementById("items").innerHTML=`<div class="item"><div class="tag">WHERE</div><div class="value">${current.where}</div></div><div class="item"><div class="tag">WHAT</div><div class="value">${current.what}</div></div><div class="item"><div class="tag">BRING</div><div class="value">${current.bring}</div></div><div class="item"><div class="tag">TODAY'S LITTLE RULE</div><div class="value">${current.rule}</div></div><div class="bonus"><div class="tag">✦ BONUS / ${current.bonusType}</div><strong>${current.bonus}</strong></div>`;document.getElementById("result").classList.remove("hidden");document.getElementById("result").animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],{duration:500,easing:"ease-out"})}
-function openJournal(){if(!current)return;document.getElementById("gain").value="";document.getElementById("title").value="";document.getElementById("recordPlace").value="";document.getElementById("geocodeStatus").textContent="場所の名前から地図上の位置を探すよ。";document.getElementById("modal").classList.add("show")}
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-async function saveJournal(){let gain=document.getElementById("gain").value.trim();if(!gain){toast("ひとことでも残してみてね ✿");return}const place=document.getElementById("recordPlace").value.trim();const status=document.getElementById("geocodeStatus");let lat="",lng="";if(place){status.textContent="場所を地図から探しているよ…";try{const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ja&q="+encodeURIComponent(place);const response=await fetch(url,{headers:{"Accept":"application/json"}});if(!response.ok)throw new Error("search failed");const results=await response.json();if(results.length){lat=Number(results[0].lat);lng=Number(results[0].lon);status.textContent="場所が見つかったよ！地図にピンを立てるね。"}else{status.textContent="場所が見つからなかったよ。施設名や「横浜中華街 神奈川県」など、もう少し詳しく入力してみてね。";toast("場所を特定できなかったよ");return}}catch(e){status.textContent="地図検索につながらなかったよ。ネット接続を確認して、もう一度試してね。";toast("場所を検索できなかったよ");return}}let a=get("journals",[]);a.unshift({...current,gain,title:document.getElementById("title").value.trim()||"ある日の休日",place,lat,lng});set("journals",a);closeModal();toast(place?"休日と場所を記録したよ ♡":"休日を記録したよ ♡");page("journal")}
-function renderRecords(){let a=get("journals",[]),el=document.getElementById("records");if(!a.length){el.innerHTML='<div class="card empty">まだ休日の記録がないよ。<br>今日の小さな出来事を、ひとつ残してみよう。</div>';return}el.innerHTML=a.map((r,i)=>`<div class="card record" onclick="detail(${i})"><div class="recorddate">${new Date(r.date).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})}</div><div class="recordname">${safe(r.title)}</div><div class="recordline">${safe(r.where)} ・ ${safe(r.what)}${r.place?`<br>⌖ ${safe(r.place)}`:""}</div><div class="gain">✿ ${safe(r.gain)}</div></div>`).join("")}
-function detail(i){let r=get("journals",[])[i];alert(`${new Date(r.date).toLocaleDateString("ja-JP")}\n\n${r.title}\n\nWHERE　${r.where}\nWHAT　${r.what}\nBRING　${r.bring}\nRULE　${r.rule}\n\n今日、得たもの\n${r.gain}`)}
-function useLocation(){if(!navigator.geolocation){toast("このブラウザでは現在地を取得できないみたい");return}navigator.geolocation.getCurrentPosition(pos=>{document.getElementById("recordLat").value=pos.coords.latitude.toFixed(6);document.getElementById("recordLng").value=pos.coords.longitude.toFixed(6);if(!document.getElementById("recordPlace").value.trim())document.getElementById("recordPlace").value="現在地";toast("現在地を入力したよ ♡")},()=>toast("位置情報を許可するか、場所を手入力してね"))}
-function initMap(){if(!window.L){document.getElementById("map").innerHTML="<div style='padding:30px;text-align:center;font-size:12px'>地図の読み込みにはインターネット接続が必要です。</div>";return;}if(!map){map=L.map("map").setView([35.4437,139.638],11);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map)}setTimeout(()=>map.invalidateSize(),150);renderMapRecords()}
-function renderMapRecords(){const list=document.getElementById("mapRecords");if(!list)return;const a=get("journals",[]);const located=a.filter(r=>Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng))&&r.lat!==""&&r.lng!=="");list.innerHTML=located.length?located.map(r=>`<div class="mapRecord"><strong>${safe(r.place||r.title||"休日の記録")}</strong><br>${safe(r.title||"ある日の休日")} · ${new Date(r.date).toLocaleDateString("ja-JP")}<br><span style="color:var(--sub)">${safe(r.gain)}</span></div>`).join(""):'<div class="empty" style="padding:18px">まだ地図に表示できる記録がないよ。<br>「休日のあとに記録する」から場所を入力してみてね。</div>';if(!map||!window.L)return;markers.forEach(m=>map.removeLayer(m));markers=[];located.forEach(r=>{const marker=L.marker([Number(r.lat),Number(r.lng)]).addTo(map).bindPopup(`<strong>${safe(r.place||r.title||"休日の記録")}</strong><br>${safe(r.title||"ある日の休日")}<br>${safe(r.gain)}`);markers.push(marker)});if(located.length){const group=L.featureGroup(markers);map.fitBounds(group.getBounds().pad(0.2),{maxZoom:13})}}
-function start(){if(timer)return;timer=setInterval(()=>{if(sec<=0){clearInterval(timer);timer=null;toast("OFFLINE TIME、おつかれさま ✿");return}sec--;update()},1000)}
-function reset(){clearInterval(timer);timer=null;sec=1800;update()}
-function update(){document.getElementById("timerNum").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
-function saveOffline(){let t=document.getElementById("offText").value.trim(),m=Number(document.getElementById("offMin").value)||0;if(!t){toast("何をしていたか書いてみてね");return}addPost(t,m);document.getElementById("offText").value="";document.getElementById("offMin").value="";toast("OFFLINE TIMEを残したよ ♡");page("people")}
-function post(){let t=document.getElementById("post").value.trim(),m=Number(document.getElementById("postMin").value)||0;if(!t){toast("投稿を書いてみてね");return}addPost(t,m);document.getElementById("post").value="";document.getElementById("postMin").value="";renderFeed();toast("みんなにシェアしたよ ♡")}
-function addPost(text,mins){let a=get("posts",[]);a.unshift({name:"you",text,mins,date:new Date().toISOString(),likes:0});set("posts",a)}
-function like(i){let a=get("posts",[]);a[i].likes=(a[i].likes||0)+1;set("posts",a);renderFeed()}
-function renderFeed(){let samples=[{name:"mika",text:"スマホを置いて、気になってた古着屋を3軒。最後に見つけたジャケットが今日の収穫。",mins:92,likes:18},{name:"haru",text:"図書館で1時間半。本を読むだけの時間って、思ってたより心地よかった。",mins:90,likes:26},{name:"nono",text:"夕方ひとりで散歩。知らない路地で小さな花屋を見つけた。",mins:48,likes:11},{name:"sora",text:"勉強45分。そのあと外に出たら、ずっと家にいるより気分が軽くなった。",mins:45,likes:34}],user=get("posts",[]),all=[...user,...samples],el=document.getElementById("feed");el.innerHTML=all.map((p,i)=>`<div class="card feedCard"><div class="feedtop"><div style="display:flex;gap:9px;align-items:center"><div class="avatar">${p.name[0].toUpperCase()}</div><div class="user">${safe(p.name)}</div></div><div class="minutes">${p.mins||0} min OFFLINE</div></div><div class="feedtext">${safe(p.text)}</div><button class="like" onclick="like(${i})">♡ ${p.likes||0}</button></div>`).join("")}
-function safe(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
-function toast(t){let x=document.getElementById("toast");x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),1800)}
-update();renderFeed();
-</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</body>
-</html>
+<script>
+const $=id=>document.getElementById(id);
+const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const today=new Date();$("today").textContent=today.toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"short"});
+$("journalDate").value=today.toISOString().slice(0,10);
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="journal")renderRecords();if(id==="people")renderPosts();if(id==="map")renderMap();window.scrollTo({top:0,behavior:"smooth"})}
+const choices={
+where:["行ったことのない駅で降りてみる","近所の公園をゆっくり歩く","気になっていた本屋に行く","川や海の見える場所へ行く","小さなギャラリーを覗く","お気に入りの街を遠回りする","朝の市場や商店街を歩く","緑の多い場所で深呼吸する"],
+what:["好きな色をひとつ見つけて写真に撮る","気になる雑誌を一冊選ぶ","手紙やメモを誰かに書く","いつもと違う飲み物を頼む","花を一輪だけ飾る","知らない音楽を3曲聴く","空を見上げて5分過ごす","自分に小さなご褒美を買う"],
+bring:["カメラやスマホ","読みかけの本","イヤホン","小さなお財布","お気に入りのバッグ","ノートとペン","飲み物","ハンカチ"],
+role:["今日は少しだけ寄り道する人","自分の気持ちを優先する人","小さな発見を集める人","いつもよりゆっくり歩く人","直感を信じてみる人","自分を甘やかす人","知らない景色に出会う人"]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let lastDraw=null;
+function draw(){lastDraw={where:pick(choices.where),what:pick(choices.what),bring:pick(choices.bring),role:pick(choices.role)};const rows=[["⌖","WHERE","行く場所",lastDraw.where],["✿","WHAT","やってみること",lastDraw.what],["♡","BRING","持っていくもの",lastDraw.bring],["·","TODAY'S ROLE","今日の小さな役割",lastDraw.role]];$("items").innerHTML=rows.map(r=>`<div class="resultrow"><div class="resultemoji">${r[0]}</div><div><small>${r[1]} · ${r[2]}</small><strong>${r[3]}</strong></div></div>`).join("");$("result").classList.remove("hidden");$("result").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function openJournalFromDraw(){showPage("journal");if(lastDraw){$("journalTitle").value=lastDraw.what;$("journalMemo").value="今日の運命： "+Object.values(lastDraw).join("／")}}
+function saveJournal(){const title=$("journalTitle").value.trim();if(!title){toast("タイトルを入力してね");return}const records=read("holiday_records");records.unshift({id:Date.now(),title,date:$("journalDate").value||today.toISOString().slice(0,10),place:$("journalPlace").value.trim(),memo:$("journalMemo").value.trim()});write("holiday_records",records);$("journalTitle").value=$("journalPlace").value=$("journalMemo").value="";toast("休日の記録を保存したよ ♡");renderRecords()}
+function renderRecords(){const records=read("holiday_records");$("records").innerHTML=records.length?records.map(r=>`<div class="card record"><div class="recorddate"><b>${new Date(r.date+"T00:00:00").getDate()}</b>${new Date(r.date+"T00:00:00").toLocaleDateString("ja-JP",{month:"short"})}</div><div class="recordbody"><strong>${esc(r.title)}</strong><p>${esc(r.place||"場所の記録なし")}<br>${esc(r.memo||"")}</p></div><button class="delete" onclick="deleteRecord(${r.id})">削除</button></div>`).join(""):'<div class="card sub">まだ記録がないよ。今日の小さな発見を残してみよう。</div>'}
+function deleteRecord(id){write("holiday_records",read("holiday_records").filter(r=>r.id!==id));renderRecords();renderMap()}
+let holidayMap=null;let mapMarkers=[];
+function renderMap(){
+ const records=read("holiday_records").filter(r=>r.place);
+ $("mapPlaces").innerHTML=records.length?records.map(r=>`<div class="resultrow"><div class="resultemoji">⌖</div><div><small>${esc(r.date)}</small><strong>${esc(r.place)}</strong><div class="sub">${esc(r.title)}</div></div></div>`).join(""):'<p class="sub">場所が入った記録はまだないよ。記録ページで場所を入力して保存してね。</p>';
+ if(typeof L==="undefined"){$("mapStatus").textContent="地図の読み込みに失敗したよ。通信環境を確認して再読み込みしてね。";return}
+ if(!holidayMap){
+  holidayMap=L.map("holidayMap",{scrollWheelZoom:false}).setView([35.6812,139.7671],10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(holidayMap);
+ } else {setTimeout(()=>holidayMap.invalidateSize(),120)}
+ mapMarkers.forEach(m=>holidayMap.removeLayer(m));mapMarkers=[];
+ if(!records.length){$("mapStatus").textContent="場所を記録すると、ここにピンが立つよ。地図を動かして周辺を見てみてね。";return}
+ $("mapStatus").textContent="記録した場所を地図で探しているよ…";
+ const locate=async()=>{
+  const points=[];
+  for(const r of records){
+   try{
+    const url="https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(r.place+", Japan");
+    const response=await fetch(url,{headers:{"Accept-Language":"ja"}});
+    const found=await response.json();
+    if(found&&found[0]){
+     const lat=Number(found[0].lat),lon=Number(found[0].lon);
+     const marker=L.marker([lat,lon]).addTo(holidayMap).bindPopup("<b>"+esc(r.title)+"</b><br>"+esc(r.place)+"<br>"+esc(r.date));
+     mapMarkers.push(marker);points.push([lat,lon]);
+    }
+   }catch(e){}
+   await new Promise(resolve=>setTimeout(resolve,1100));
+  }
+  if(points.length){if(points.length===1)holidayMap.setView(points[0],14);else holidayMap.fitBounds(points,{padding:[28,28]});$("mapStatus").textContent=points.length+"か所の思い出を地図に表示中。ピンをタップしてみてね。"}
+  else $("mapStatus").textContent="場所を地図で見つけられなかったよ。駅名や施設名など、もう少し具体的な場所で記録してみてね。";
+ };
+ locate();
+}
+function addPost(){const title=$("postTitle").value.trim(),body=$("postText").value.trim();if(!title||!body){toast("タイトルと内容を入力してね");return}const posts=read("holiday_posts");posts.unshift({id:Date.now(),title,body,date:new Date().toLocaleDateString("ja-JP")});write("holiday_posts",posts);$("postTitle").value=$("postText").value="";renderPosts();toast("投稿を保存したよ ♡")}
+function renderPosts(){const defaults=[{title:"知らない街で、好きな喫茶店を見つけた",body:"予定を決めずに歩いていたら、窓際の席が素敵なお店に出会えた。こういう偶然がうれしい。",date:"みんなの休日"},{title:"スマホを置いて公園を散歩",body:"風の音や木漏れ日に気づけた日。30分だけでも気分がすっきり。",date:"みんなの休日"}];const posts=[...read("holiday_posts"),...defaults];$("posts").innerHTML=posts.map(p=>`<article class="post"><div class="posthead"><span>· HOLIDAY STORY</span><span>${esc(p.date)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><div class="postfoot"><span>♡ いい休日だね</span><span>✧</span></div></article>`).join("")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let remaining=1800,interval=null,running=false;
+function updateTimer(){$("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function toggleTimer(){if(running){clearInterval(interval);running=false;$("timerStart").textContent="再開";$("timerdesc").textContent="ひと休み中。準備ができたら再開しよう。"}else{running=true;$("timerStart").textContent="一時停止";$("timerdesc").textContent="自分の時間を楽しんでね。";interval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(interval);running=false;$("timerStart").textContent="もう一度";$("timerdesc").textContent="30分おつかれさま！よくできました ♡";remaining=1800}},1000)}}
+function resetTimer(){clearInterval(interval);running=false;remaining=1800;updateTimer();$("timerStart").textContent="スタート";$("timerdesc").textContent="準備ができたらスタート。"}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
+renderPosts();renderRecords();renderMap();updateTimer();
+</script>
+</body></html>
